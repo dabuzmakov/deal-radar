@@ -1,0 +1,7 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/DealRadar.App/DealRadar.App.csproj" />
+    <Project Path="src/DealRadar.Tests/DealRadar.Tests.csproj" />
+    <Project Path="src/DealRadar.IntegrationTests/DealRadar.IntegrationTests.csproj" />
+  </Folder>
+</Solution>
