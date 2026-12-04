@@ -23,6 +23,7 @@ public class Program
         services.AddSingleton<IReportBuilder, MarkdownReportBuilder>();
         services.AddSingleton<IReportBuilder, JsonReportBuilder>();
         services.AddSingleton<IConfigReader, JsonConfigReader>();
+        services.AddSingleton<DealRadarConfigValidator>();
 
         services.AddSingleton<ILogger, ConsoleLogger>();
 

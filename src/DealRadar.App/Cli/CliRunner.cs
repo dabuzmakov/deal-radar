@@ -44,7 +44,8 @@ public class CliRunner
                 EnableDefaultExceptionHandler = false,
             });
         }
-        catch (UserInputException exception)
+        catch (Exception exception) when (exception 
+            is UserInputException or OptionsValidationException)
         {
             _logger.LogInfo(exception.Message);
             return 2;
