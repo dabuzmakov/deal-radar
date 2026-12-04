@@ -2,7 +2,7 @@ namespace DealRadar.App.Reporting;
 
 public interface IReportBuilder
 {
-    FileFormat Format { get; }
+    FileFormat OutputFormat { get; }
 
     string Build();
 }

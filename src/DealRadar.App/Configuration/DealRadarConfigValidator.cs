@@ -59,14 +59,14 @@ public class DealRadarConfigValidator
                 throw new OptionsValidationException("Список провайдеров содержит пустой элемент.");
             }
 
-            if (string.IsNullOrWhiteSpace(provider.ProviderId))
+            if (string.IsNullOrWhiteSpace(provider.Id))
             {
                 throw new OptionsValidationException("Идентификатор провайдера не должен быть пустым.");
             }
 
-            if (!ids.Add(provider.ProviderId))
+            if (!ids.Add(provider.Id))
             {
-                throw new OptionsValidationException($"Идентификатор провайдера повторяется: {provider.ProviderId}.");
+                throw new OptionsValidationException($"Идентификатор провайдера повторяется: {provider.Id}.");
             }
 
             ValidateProviderUrl(provider);
@@ -75,11 +75,11 @@ public class DealRadarConfigValidator
 
     private static void ValidateProviderUrl(Provider provider)
     {
-        if (provider.BaseUrl is null
-            || !provider.BaseUrl.IsAbsoluteUri
-            || provider.BaseUrl.Scheme is not ("http" or "https"))
+        if (provider.Url is null
+            || !provider.Url.IsAbsoluteUri
+            || provider.Url.Scheme is not ("http" or "https"))
         {
-            throw new OptionsValidationException($"Адрес провайдера {provider.ProviderId} должен быть абсолютным HTTP/HTTPS URL.");
+            throw new OptionsValidationException($"Адрес провайдера {provider.Id} должен быть абсолютным HTTP/HTTPS URL.");
         }
     }
 
@@ -99,19 +99,19 @@ public class DealRadarConfigValidator
                 throw new OptionsValidationException("Список товаров содержит пустой элемент.");
             }
 
-            if (string.IsNullOrWhiteSpace(product.ProductId))
+            if (string.IsNullOrWhiteSpace(product.Id))
             {
                 throw new OptionsValidationException("Идентификатор товара не должен быть пустым.");
             }
 
-            if (!ids.Add(product.ProductId))
+            if (!ids.Add(product.Id))
             {
-                throw new OptionsValidationException($"Идентификатор товара повторяется: {product.ProductId}.");
+                throw new OptionsValidationException($"Идентификатор товара повторяется: {product.Id}.");
             }
 
             if (product.TargetPriceMinor < 0)
             {
-                throw new OptionsValidationException($"Целевая цена товара {product.ProductId} не должна быть отрицательной.");
+                throw new OptionsValidationException($"Целевая цена товара {product.Id} не должна быть отрицательной.");
             }
         }
     }

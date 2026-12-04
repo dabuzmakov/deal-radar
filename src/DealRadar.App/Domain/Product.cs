@@ -1,3 +1,3 @@
 namespace DealRadar.App.Domain;
 
-public record Product(string ProductId, long TargetPriceMinor);
+public record Product(string Id, long TargetPriceMinor);

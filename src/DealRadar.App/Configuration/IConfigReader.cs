@@ -4,5 +4,7 @@ namespace DealRadar.App.Configuration;
 
 public interface IConfigReader
 {
-    FileFormat Format { get; }
+    FileFormat InputFormat { get; }
+
+    Task<DealRadarConfig> ReadAsync(string path);
 }

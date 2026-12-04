@@ -1,3 +1,3 @@
 namespace DealRadar.App.Domain;
 
-public record Provider(string ProviderId, Uri BaseUrl);
+public record Provider(string Id, Uri Url);

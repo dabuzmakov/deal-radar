@@ -2,7 +2,7 @@ namespace DealRadar.App.Reporting;
 
 public class MarkdownReportBuilder : IReportBuilder
 {
-    public FileFormat Format => new("markdown", ".md");
+    public FileFormat OutputFormat => new("markdown", ".md");
 
     public string Build()
     {

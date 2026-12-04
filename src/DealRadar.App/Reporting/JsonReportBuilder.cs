@@ -2,7 +2,7 @@ namespace DealRadar.App.Reporting;
 
 public class JsonReportBuilder : IReportBuilder
 {
-    public FileFormat Format => new("json", ".json");
+    public FileFormat OutputFormat => new("json", ".json");
 
     public string Build()
     {

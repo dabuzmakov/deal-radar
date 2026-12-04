@@ -15,10 +15,10 @@ public class CheckCommandValidator
         IEnumerable<IConfigReader> configReaders)
     {
         _supportedFormats = reportBuilders
-            .ToDictionary(b => b.Format.Name, b => b.Format.Extension);
+            .ToDictionary(b => b.OutputFormat.Name, b => b.OutputFormat.Extension);
 
         _supportedConfigExtensions = configReaders
-            .Select(reader => reader.Format.Extension)
+            .Select(reader => reader.InputFormat.Extension)
             .ToHashSet(StringComparer.OrdinalIgnoreCase);
     }
 
