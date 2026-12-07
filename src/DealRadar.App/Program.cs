@@ -4,6 +4,7 @@ using DealRadar.App.Cli.Commands.MockServerCommand;
 using DealRadar.App.Client;
 using DealRadar.App.Configuration;
 using DealRadar.App.Logging;
+using DealRadar.App.Polling;
 using DealRadar.App.Reporting;
 using Microsoft.Extensions.DependencyInjection;
 using System.Globalization;
@@ -28,8 +29,8 @@ public class Program
 
         services.AddSingleton<ILogger, ConsoleLogger>();
 
-        services.AddSingleton<HttpClient>();
-        services.AddSingleton<DealRadarClient>();
+        services.AddSingleton<DealRadarClientFactory>();
+        services.AddSingleton<ProviderPoller>();
 
         services.AddSingleton<CheckCommand>();
         services.AddSingleton<CheckCommandValidator>();

@@ -66,9 +66,6 @@ public class CheckCommand : CommandFactory<RootCommand>
         var configPath = result.GetValue<string>("--config");
         var config = await _configReader.ReadAsync(configPath!);
 
-        _configValidator.Validate(config);
-
-
 
         return await Task.FromResult(1);
     }

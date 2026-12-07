@@ -1,23 +1,27 @@
-using DealRadar.App.Client.Adapters;
 using DealRadar.App.Polling;
 
 namespace DealRadar.App.Client;
 
-public class DealRadarClient
+public class DealRadarClient : IDisposable
 {
     private readonly HttpClient _httpClient;
-    private readonly IEnumerable<IProviderAdapter> _adapters;
+    private readonly ClientConfig _config;
 
     public DealRadarClient(
         HttpClient httpClient,
-        IEnumerable<IProviderAdapter> adapters)
+        ClientConfig config)
     {
         _httpClient = httpClient;
-        _adapters = adapters;
+        _config = config;
     }
 
     public Task<ProductResponse> GetAsync(ProductRequest request)
     {
         throw new NotImplementedException();
+    }
+
+    public void Dispose()
+    {
+        _httpClient.Dispose();
     }
 }
