@@ -9,13 +9,16 @@ public class DealRadarClient : IDisposable
 {
     private readonly HttpClient _httpClient;
     private readonly ClientConfig _config;
+    private readonly TimeProvider _timeProvider;
 
     public DealRadarClient(
         HttpClient httpClient,
-        ClientConfig config)
+        ClientConfig config,
+        TimeProvider timeProvider)
     {
         _httpClient = httpClient;
         _config = config;
+        _timeProvider = timeProvider;
     }
 
     public async Task<ProductResponse> GetAsync(ProductRequest request)
@@ -25,7 +28,8 @@ public class DealRadarClient : IDisposable
 
         if (adapter is null)
         {
-            return CreateResponseWithError(request, 
+            return CreateResponseWithError(
+                request,
                 $"Не найден адаптер для провайдера '{request.Provider.Id}'.");
         }
 
@@ -35,7 +39,8 @@ public class DealRadarClient : IDisposable
 
             if (!response.IsSuccessStatusCode)
             {
-                return CreateResponseWithError(request, 
+                return CreateResponseWithError(
+                    request,
                     $"Провайдер '{request.Provider.Id}' вернул HTTP {(int)response.StatusCode}.");
             }
 
@@ -44,7 +49,7 @@ public class DealRadarClient : IDisposable
 
             return new ProductResponse(request, offer, Error: null);
         }
-        catch (OperationCanceledException exception) when (exception.InnerException is TimeoutException)
+        catch (TimeoutException)
         {
             return CreateResponseWithError(
                 request, $"Превышено время ожидания ответа от провайдера '{request.Provider.Id}' ({_config.TimeoutMs} мс).");
@@ -67,15 +72,57 @@ public class DealRadarClient : IDisposable
         for (var retry = 0; ; retry++)
         {
             using var message = adapter.CreateRequest(request);
-            var response = await _httpClient.SendAsync(message);
+            var response = await SendAttemptAsync(message);
 
             if (!IsRetryable(response.StatusCode) || retry >= _config.RetryCount)
             {
                 return response;
             }
 
+            var retryDelay = GetRetryDelay(response, retry);
             response.Dispose();
+
+            await Task.Delay(retryDelay, _timeProvider);
         }
+    }
+
+    private async Task<HttpResponseMessage> SendAttemptAsync(HttpRequestMessage message)
+    {
+        using var timeout = new CancellationTokenSource(
+            TimeSpan.FromMilliseconds(_config.TimeoutMs),
+            _timeProvider);
+
+        try
+        {
+            return await _httpClient.SendAsync(message, timeout.Token);
+        }
+        catch (OperationCanceledException exception) when (timeout.IsCancellationRequested)
+        {
+            throw new TimeoutException("Превышено время ожидания HTTP-ответа.", exception);
+        }
+    }
+
+    private TimeSpan GetRetryDelay(HttpResponseMessage response, int retry)
+    {
+        if (response.StatusCode == HttpStatusCode.TooManyRequests)
+        {
+            var retryAfter = response.Headers.RetryAfter;
+
+            if (retryAfter?.Delta is { } delta)
+            {
+                return delta;
+            }
+
+            if (retryAfter?.Date is { } date)
+            {
+                var delay = date - _timeProvider.GetUtcNow();
+
+                return delay > TimeSpan.Zero ? delay : TimeSpan.Zero;
+            }
+        }
+
+        var milliseconds = Math.Min(200 * Math.Pow(2, Math.Min(retry, 5)), 5000);
+        return TimeSpan.FromMilliseconds(milliseconds);
     }
 
     private static bool IsRetryable(HttpStatusCode statusCode) =>

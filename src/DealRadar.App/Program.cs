@@ -29,6 +29,7 @@ public class Program
 
         services.AddSingleton<ILogger, ConsoleLogger>();
 
+        services.AddSingleton<TimeProvider>(TimeProvider.System);
         services.AddSingleton<DealRadarClientFactory>();
         services.AddSingleton<ProviderPoller>();
 
