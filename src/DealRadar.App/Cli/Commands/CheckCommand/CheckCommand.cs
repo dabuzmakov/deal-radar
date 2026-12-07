@@ -1,6 +1,7 @@
 using System.CommandLine;
 using DealRadar.App.Configuration;
 using DealRadar.App.Logging;
+using DealRadar.App.Polling;
 
 namespace DealRadar.App.Cli.Commands.CheckCommand;
 
@@ -10,17 +11,20 @@ public class CheckCommand : CommandFactory<RootCommand>
     private readonly IConfigReader _configReader;
     private readonly CheckCommandValidator _validator;
     private readonly DealRadarConfigValidator _configValidator;
+    private readonly ProviderPoller _providerPoller;
 
     public CheckCommand(
         ILogger logger,
         IConfigReader configReader,
         CheckCommandValidator commandValidator,
-        DealRadarConfigValidator configValidator)
+        DealRadarConfigValidator configValidator,
+        ProviderPoller providerPoller)
     {
         _logger = logger;
         _configReader = configReader;
         _validator = commandValidator;
         _configValidator = configValidator;
+        _providerPoller = providerPoller;
     }
 
     protected override RootCommand CreateCommand() =>
@@ -66,6 +70,7 @@ public class CheckCommand : CommandFactory<RootCommand>
         var configPath = result.GetValue<string>("--config");
         var config = await _configReader.ReadAsync(configPath!);
 
+        var responses = await _providerPoller.PollAsync(config);
 
         return await Task.FromResult(1);
     }
