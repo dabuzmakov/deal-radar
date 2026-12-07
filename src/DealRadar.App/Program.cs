@@ -1,6 +1,7 @@
 using DealRadar.App.Cli;
 using DealRadar.App.Cli.Commands.CheckCommand;
 using DealRadar.App.Cli.Commands.MockServerCommand;
+using DealRadar.App.Client;
 using DealRadar.App.Configuration;
 using DealRadar.App.Logging;
 using DealRadar.App.Reporting;
@@ -26,6 +27,9 @@ public class Program
         services.AddSingleton<DealRadarConfigValidator>();
 
         services.AddSingleton<ILogger, ConsoleLogger>();
+
+        services.AddSingleton<HttpClient>();
+        services.AddSingleton<DealRadarClient>();
 
         services.AddSingleton<CheckCommand>();
         services.AddSingleton<CheckCommandValidator>();
