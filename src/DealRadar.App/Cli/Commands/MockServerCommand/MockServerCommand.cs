@@ -20,7 +20,7 @@ public class MockServerCommand : CommandFactory<Command>
     {
         var portOption = new Option<int>("--port")
         {
-            Description = "Порт mock-сервера",
+            Description = "Порт mock-сервера, 0 - случайный выбор свободного порта",
             DefaultValueFactory = _ => MockPartnerServer.DefaultPort,
         };
 
