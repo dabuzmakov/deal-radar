@@ -20,6 +20,7 @@ public static class ServiceCollectionExtensions
     {
         services.AddSingleton<IReportBuilder, MarkdownReportBuilder>();
         services.AddSingleton<IReportBuilder, JsonReportBuilder>();
+        services.AddSingleton<ReportBuilder>();
         services.AddSingleton<IConfigReader, JsonConfigReader>();
         services.AddSingleton<DealRadarConfigValidator>();
         services.AddSingleton<OfferValidator>();
