@@ -10,29 +10,25 @@ namespace DealRadar.Tests.Mandatory.Mr1;
 /// </summary>
 public class ConfigAndProviderTest
 {
-    [Fact(DisplayName = "Пустые products/providers отклоняются",
-          Skip = "MR1: реализуй тест и удали эту строку")]
+    [Fact(DisplayName = "Пустые products/providers отклоняются")]
     public void EmptyProductsOrProvidersAreRejected()
     {
         Assert.Fail("Тест не реализован");
     }
 
-    [Fact(DisplayName = "timeoutMs <= 0 и retryCount < 0 отклоняются",
-          Skip = "MR1: реализуй тест и удали эту строку")]
+    [Fact(DisplayName = "timeoutMs <= 0 и retryCount < 0 отклоняются")]
     public void InvalidTimeoutOrRetryIsRejected()
     {
         Assert.Fail("Тест не реализован");
     }
 
-    [Fact(DisplayName = "Отрицательная цена и пустая валюта отклоняются",
-          Skip = "MR1: реализуй тест и удали эту строку")]
+    [Fact(DisplayName = "Отрицательная цена и пустая валюта отклоняются")]
     public void InvalidMoneyIsRejected()
     {
         Assert.Fail("Тест не реализован");
     }
 
-    [Fact(DisplayName = "Ответ одного провайдера превращается в Offer",
-          Skip = "MR1: реализуй тест и удали эту строку")]
+    [Fact(DisplayName = "Ответ одного провайдера превращается в Offer")]
     public void SingleProviderResponseBecomesOffer()
     {
         Assert.Fail("Тест не реализован");
