@@ -2,6 +2,7 @@ using DealRadar.App.Cli;
 using DealRadar.App.Cli.Commands.CheckCommand;
 using DealRadar.App.Cli.Commands.MockServerCommand;
 using DealRadar.App.Client;
+using DealRadar.App.Client.Adapters;
 using DealRadar.App.Configuration;
 using DealRadar.App.Logging;
 using DealRadar.App.Polling;
@@ -31,6 +32,7 @@ public class Program
 
         services.AddSingleton<TimeProvider>(TimeProvider.System);
         services.AddSingleton<DealRadarClientFactory>();
+        services.AddSingleton<IProviderAdapter, ProviderAAdapter>();
         services.AddSingleton<ProviderPoller>();
 
         services.AddSingleton<CheckCommand>();

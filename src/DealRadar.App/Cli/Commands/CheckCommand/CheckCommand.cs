@@ -1,5 +1,6 @@
 using System.CommandLine;
 using DealRadar.App.Configuration;
+using DealRadar.App.Exceptions;
 using DealRadar.App.Logging;
 using DealRadar.App.Polling;
 
@@ -70,8 +71,34 @@ public class CheckCommand : CommandFactory<RootCommand>
         var configPath = result.GetValue<string>("--config");
         var config = await _configReader.ReadAsync(configPath!);
 
+        if (!result.GetValue<bool>("--all"))
+        {
+            config = config.WithProduct(result.GetValue<string>("--product")!);
+        }
+
         var responses = await _providerPoller.PollAsync(config);
 
-        return await Task.FromResult(1);
+        foreach (var response in responses)
+        {
+            if (response.Offer is { } offer)
+            {
+                _logger.LogInfo(
+                    $"{offer.ProviderId}: получен оффер для {offer.ProductId}: " +
+                    $"{offer.Price.AmountMinor} {offer.Price.Currency}, " +
+                    $"доставка {offer.DeliveryDays} дн.");
+            }
+            else if (response.Error is { } error)
+            {
+                _logger.LogInfo(
+                    $"{response.Request.Provider.Id} для {response.Request.Product.Id}: {error}");
+            }
+            else
+            {
+                _logger.LogInfo(
+                    $"{response.Request.Provider.Id} для {response.Request.Product.Id}: оффер не найден.");
+            }
+        }
+
+        return responses.Any(response => response.Offer is not null) ? 0 : 1;
     }
 }

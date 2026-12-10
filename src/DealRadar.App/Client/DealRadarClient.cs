@@ -29,8 +29,7 @@ public class DealRadarClient : IDisposable
         if (adapter is null)
         {
             return CreateResponseWithError(
-                request,
-                $"Не найден адаптер для провайдера '{request.Provider.Id}'.");
+                request, $"Не найден адаптер для провайдера '{request.Provider.Id}'.");
         }
 
         try
@@ -40,8 +39,7 @@ public class DealRadarClient : IDisposable
             if (!response.IsSuccessStatusCode)
             {
                 return CreateResponseWithError(
-                    request,
-                    $"Провайдер '{request.Provider.Id}' вернул HTTP {(int)response.StatusCode}.");
+                    request, $"Провайдер '{request.Provider.Id}' вернул HTTP {(int)response.StatusCode}.");
             }
 
             var content = await response.Content.ReadAsStringAsync();
