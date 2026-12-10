@@ -1,6 +1,7 @@
 using System.Net;
 using System.Text.Json;
 using DealRadar.App.Client.Adapters;
+using DealRadar.App.Exceptions;
 using DealRadar.App.Polling;
 
 namespace DealRadar.App.Client;
@@ -56,6 +57,11 @@ public class DealRadarClient : IDisposable
         {
             return CreateResponseWithError(
                 request, $"Ошибка запроса к провайдеру '{request.Provider.Id}': {exception.Message}");
+        }
+        catch (OfferValidationException exception)
+        {
+            return CreateResponseWithError(
+                request, $"Провайдер '{request.Provider.Id}' вернул некорректный оффер: {exception.Message}");
         }
         catch (Exception exception) when (exception is JsonException or FormatException)
         {

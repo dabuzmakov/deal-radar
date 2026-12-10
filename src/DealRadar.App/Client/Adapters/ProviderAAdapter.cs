@@ -12,6 +12,13 @@ public sealed class ProviderAAdapter : IProviderAdapter
         PropertyNameCaseInsensitive = true,
     };
 
+    private readonly OfferValidator _offerValidator;
+
+    public ProviderAAdapter(OfferValidator offerValidator)
+    {
+        _offerValidator = offerValidator;
+    }
+
     public string ProviderId => "provider-a";
 
     public HttpRequestMessage CreateRequest(ProductRequest request)
@@ -31,17 +38,17 @@ public sealed class ProviderAAdapter : IProviderAdapter
         var response = JsonSerializer.Deserialize<ProviderAResponse>(content, SerializerOptions)
             ?? throw new JsonException("Ответ провайдера не должен быть null.");
 
-        if (string.IsNullOrWhiteSpace(response.Currency)
+        if (response.Title is null
             || response.Price is null
+            || response.Currency is null
             || response.DeliveryDays is null
             || response.InStock is null
-            || string.IsNullOrWhiteSpace(response.Link)
-            || string.IsNullOrWhiteSpace(response.Title))
+            || response.Link is null)
         {
             throw new FormatException("Ответ provider-a не содержит обязательные поля оффера.");
         }
 
-        return new Offer(
+        var offer = new Offer(
             request.Product.Id,
             request.Provider.Id,
             response.Title,
@@ -49,5 +56,8 @@ public sealed class ProviderAAdapter : IProviderAdapter
             response.DeliveryDays.Value,
             response.InStock.Value,
             response.Link);
+
+        _offerValidator.Validate(offer);
+        return offer;
     }
 }

@@ -13,6 +13,13 @@ public sealed class ProviderCAdapter : IProviderAdapter
         PropertyNameCaseInsensitive = true,
     };
 
+    private readonly OfferValidator _offerValidator;
+
+    public ProviderCAdapter(OfferValidator offerValidator)
+    {
+        _offerValidator = offerValidator;
+    }
+
     public string ProviderId => "provider-c";
 
     public HttpRequestMessage CreateRequest(ProductRequest request)
@@ -42,18 +49,19 @@ public sealed class ProviderCAdapter : IProviderAdapter
             return null;
         }
 
-        var offer = response.Offers[0];
+        var offer = response.Offers[0]
+            ?? throw new FormatException("Ответ provider-c содержит null offer.");
 
-        if (string.IsNullOrWhiteSpace(offer.Caption)
+        if (offer.Caption is null
             || offer.PriceRubMinor is null
             || offer.InStock is null
             || offer.DeliveryDays is null
-            || string.IsNullOrWhiteSpace(offer.Deeplink))
+            || offer.Deeplink is null)
         {
             throw new FormatException("Ответ provider-c не содержит обязательные поля оффера.");
         }
 
-        return new Offer(
+        var normalizedOffer = new Offer(
             request.Product.Id,
             request.Provider.Id,
             offer.Caption,
@@ -61,5 +69,8 @@ public sealed class ProviderCAdapter : IProviderAdapter
             offer.DeliveryDays.Value,
             offer.InStock.Value,
             offer.Deeplink);
+
+        _offerValidator.Validate(normalizedOffer);
+        return normalizedOffer;
     }
 }

@@ -4,6 +4,7 @@ using DealRadar.App.Cli.Commands.MockServerCommand;
 using DealRadar.App.Client;
 using DealRadar.App.Client.Adapters;
 using DealRadar.App.Configuration;
+using DealRadar.App.Domain;
 using DealRadar.App.Logging;
 using DealRadar.App.Polling;
 using DealRadar.App.Reporting;
@@ -19,6 +20,7 @@ public static class ServiceCollectionExtensions
         services.AddSingleton<IReportBuilder, JsonReportBuilder>();
         services.AddSingleton<IConfigReader, JsonConfigReader>();
         services.AddSingleton<DealRadarConfigValidator>();
+        services.AddSingleton<OfferValidator>();
 
         services.AddSingleton<ILogger, ConsoleLogger>();
 

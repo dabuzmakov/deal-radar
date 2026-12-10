@@ -12,6 +12,13 @@ public sealed class ProviderBAdapter : IProviderAdapter
         PropertyNameCaseInsensitive = true,
     };
 
+    private readonly OfferValidator _offerValidator;
+
+    public ProviderBAdapter(OfferValidator offerValidator)
+    {
+        _offerValidator = offerValidator;
+    }
+
     public string ProviderId => "provider-b";
 
     public HttpRequestMessage CreateRequest(ProductRequest request)
@@ -41,19 +48,20 @@ public sealed class ProviderBAdapter : IProviderAdapter
             return null;
         }
 
-        var item = response.Items[0];
+        var item = response.Items[0]
+            ?? throw new FormatException("Ответ provider-b содержит null item.");
 
-        if (string.IsNullOrWhiteSpace(item.Name)
+        if (item.Name is null
             || item.Cost?.Amount is null
-            || string.IsNullOrWhiteSpace(item.Cost.CurrencyCode)
+            || item.Cost.CurrencyCode is null
             || item.Shipping?.Days is null
             || item.Available is null
-            || string.IsNullOrWhiteSpace(item.Url))
+            || item.Url is null)
         {
             throw new FormatException("Ответ provider-b не содержит обязательные поля оффера.");
         }
 
-        return new Offer(
+        var offer = new Offer(
             request.Product.Id,
             request.Provider.Id,
             item.Name,
@@ -61,5 +69,8 @@ public sealed class ProviderBAdapter : IProviderAdapter
             item.Shipping.Days.Value,
             item.Available.Value,
             item.Url);
+
+        _offerValidator.Validate(offer);
+        return offer;
     }
 }
