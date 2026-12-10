@@ -26,6 +26,7 @@ public static class ServiceCollectionExtensions
         services.AddSingleton<DealRadarClientFactory>();
         services.AddSingleton<IProviderAdapter, ProviderAAdapter>();
         services.AddSingleton<IProviderAdapter, ProviderBAdapter>();
+        services.AddSingleton<IProviderAdapter, ProviderCAdapter>();
         services.AddSingleton<ProviderPoller>();
 
         services.AddSingleton<CheckCommand>();
