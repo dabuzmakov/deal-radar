@@ -5,40 +5,25 @@ using DealRadar.App.Polling;
 
 namespace DealRadar.App.Client.Adapters;
 
-public sealed class ProviderCAdapter : IProviderAdapter
+public sealed class ProviderCAdapter : ProviderAdapterBase<ProviderCResponse>
 {
-    private static readonly JsonSerializerOptions SerializerOptions = new()
+    private static readonly JsonSerializerOptions CSerializerOptions = new()
     {
         PropertyNamingPolicy = JsonNamingPolicy.SnakeCaseLower,
         PropertyNameCaseInsensitive = true,
     };
 
-    private readonly OfferValidator _offerValidator;
-
     public ProviderCAdapter(OfferValidator offerValidator)
+        : base(offerValidator)
     {
-        _offerValidator = offerValidator;
     }
 
-    public string ProviderId => "provider-c";
+    public override string ProviderId => "provider-c";
 
-    public HttpRequestMessage CreateRequest(ProductRequest request)
+    protected override JsonSerializerOptions SerializerOptions => CSerializerOptions;
+
+    protected override Offer? MapResponse(ProductRequest request, ProviderCResponse response)
     {
-        var uriBuilder = new UriBuilder(request.Provider.Url);
-        var productQuery = $"product={Uri.EscapeDataString(request.Product.Id)}";
-        var existingQuery = uriBuilder.Query.TrimStart('?');
-        uriBuilder.Query = string.IsNullOrEmpty(existingQuery)
-            ? productQuery
-            : $"{existingQuery}&{productQuery}";
-
-        return new HttpRequestMessage(HttpMethod.Get, uriBuilder.Uri);
-    }
-
-    public Offer? ParseResponse(ProductRequest request, string content)
-    {
-        var response = JsonSerializer.Deserialize<ProviderCResponse>(content, SerializerOptions)
-            ?? throw new JsonException("Ответ провайдера не должен быть null.");
-
         if (response.Offers is null)
         {
             throw new FormatException("Ответ provider-c не содержит поле offers.");
@@ -61,7 +46,7 @@ public sealed class ProviderCAdapter : IProviderAdapter
             throw new FormatException("Ответ provider-c не содержит обязательные поля оффера.");
         }
 
-        var normalizedOffer = new Offer(
+        return new Offer(
             request.Product.Id,
             request.Provider.Id,
             offer.Caption,
@@ -69,8 +54,5 @@ public sealed class ProviderCAdapter : IProviderAdapter
             offer.DeliveryDays.Value,
             offer.InStock.Value,
             offer.Deeplink);
-
-        _offerValidator.Validate(normalizedOffer);
-        return normalizedOffer;
     }
 }

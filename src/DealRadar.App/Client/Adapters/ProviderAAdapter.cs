@@ -1,42 +1,29 @@
-using System.Text.Json;
 using DealRadar.App.Client.DTO_s;
 using DealRadar.App.Domain;
 using DealRadar.App.Polling;
 
 namespace DealRadar.App.Client.Adapters;
 
-public sealed class ProviderAAdapter : IProviderAdapter
+public sealed class ProviderAAdapter : ProviderAdapterBase<ProviderAResponse>
 {
-    private static readonly JsonSerializerOptions SerializerOptions = new()
-    {
-        PropertyNameCaseInsensitive = true,
-    };
-
-    private readonly OfferValidator _offerValidator;
-
     public ProviderAAdapter(OfferValidator offerValidator)
+        : base(offerValidator)
     {
-        _offerValidator = offerValidator;
     }
 
-    public string ProviderId => "provider-a";
+    public override string ProviderId => "provider-a";
 
-    public HttpRequestMessage CreateRequest(ProductRequest request)
+    protected override Offer? MapResponse(ProductRequest request, ProviderAResponse response)
     {
-        var uriBuilder = new UriBuilder(request.Provider.Url);
-        var productQuery = $"product={Uri.EscapeDataString(request.Product.Id)}";
-        var existingQuery = uriBuilder.Query.TrimStart('?');
-        uriBuilder.Query = string.IsNullOrEmpty(existingQuery)
-            ? productQuery
-            : $"{existingQuery}&{productQuery}";
-
-        return new HttpRequestMessage(HttpMethod.Get, uriBuilder.Uri);
-    }
-
-    public Offer? ParseResponse(ProductRequest request, string content)
-    {
-        var response = JsonSerializer.Deserialize<ProviderAResponse>(content, SerializerOptions)
-            ?? throw new JsonException("Ответ провайдера не должен быть null.");
+        if (response.Title is null
+            && response.Price is null
+            && response.Currency is null
+            && response.DeliveryDays is null
+            && response.InStock is null
+            && response.Link is null)
+        {
+            return null;
+        }
 
         if (response.Title is null
             || response.Price is null
@@ -48,7 +35,7 @@ public sealed class ProviderAAdapter : IProviderAdapter
             throw new FormatException("Ответ provider-a не содержит обязательные поля оффера.");
         }
 
-        var offer = new Offer(
+        return new Offer(
             request.Product.Id,
             request.Provider.Id,
             response.Title,
@@ -56,8 +43,5 @@ public sealed class ProviderAAdapter : IProviderAdapter
             response.DeliveryDays.Value,
             response.InStock.Value,
             response.Link);
-
-        _offerValidator.Validate(offer);
-        return offer;
     }
 }

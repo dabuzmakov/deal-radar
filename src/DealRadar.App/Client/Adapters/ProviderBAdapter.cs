@@ -1,43 +1,20 @@
-using System.Text.Json;
 using DealRadar.App.Client.DTO_s;
 using DealRadar.App.Domain;
 using DealRadar.App.Polling;
 
 namespace DealRadar.App.Client.Adapters;
 
-public sealed class ProviderBAdapter : IProviderAdapter
+public sealed class ProviderBAdapter : ProviderAdapterBase<ProviderBResponse>
 {
-    private static readonly JsonSerializerOptions SerializerOptions = new()
-    {
-        PropertyNameCaseInsensitive = true,
-    };
-
-    private readonly OfferValidator _offerValidator;
-
     public ProviderBAdapter(OfferValidator offerValidator)
+        : base(offerValidator)
     {
-        _offerValidator = offerValidator;
     }
 
-    public string ProviderId => "provider-b";
+    public override string ProviderId => "provider-b";
 
-    public HttpRequestMessage CreateRequest(ProductRequest request)
+    protected override Offer? MapResponse(ProductRequest request, ProviderBResponse response)
     {
-        var uriBuilder = new UriBuilder(request.Provider.Url);
-        var productQuery = $"product={Uri.EscapeDataString(request.Product.Id)}";
-        var existingQuery = uriBuilder.Query.TrimStart('?');
-        uriBuilder.Query = string.IsNullOrEmpty(existingQuery)
-            ? productQuery
-            : $"{existingQuery}&{productQuery}";
-
-        return new HttpRequestMessage(HttpMethod.Get, uriBuilder.Uri);
-    }
-
-    public Offer? ParseResponse(ProductRequest request, string content)
-    {
-        var response = JsonSerializer.Deserialize<ProviderBResponse>(content, SerializerOptions)
-            ?? throw new JsonException("Ответ провайдера не должен быть null.");
-
         if (response.Items is null)
         {
             throw new FormatException("Ответ provider-b не содержит поле items.");
@@ -61,7 +38,7 @@ public sealed class ProviderBAdapter : IProviderAdapter
             throw new FormatException("Ответ provider-b не содержит обязательные поля оффера.");
         }
 
-        var offer = new Offer(
+        return new Offer(
             request.Product.Id,
             request.Provider.Id,
             item.Name,
@@ -69,8 +46,5 @@ public sealed class ProviderBAdapter : IProviderAdapter
             item.Shipping.Days.Value,
             item.Available.Value,
             item.Url);
-
-        _offerValidator.Validate(offer);
-        return offer;
     }
 }
