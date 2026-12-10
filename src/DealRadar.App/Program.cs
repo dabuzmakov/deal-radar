@@ -1,31 +1,25 @@
-using DealRadar.App.Mock;
+using DealRadar.App.Cli;
+using DealRadar.App.Extensions;
+using Microsoft.Extensions.DependencyInjection;
+using System.Globalization;
+using System.Text;
 
-// Точка входа в DealRadar.
-
-// TODO: разобрать аргументы (--config, --product, --all, --notify-file, ...),
-//       прочитать JSON-конфиг, опросить провайдеров, выбрать лучшее предложение,
-//       поднять алерты и сформировать отчёт.
-
-// Готовый mock-сервер партнёров можно запустить так:
-//   dotnet run --project src/DealRadar.App -- --mock-server [--port 8085]
-if (args.Length > 0 && args[0] == "--mock-server")
+public class Program
 {
-    var port = MockPartnerServer.DefaultPort;
-    for (var i = 1; i < args.Length - 1; i++)
+    public static async Task<int> Main(string[] args)
     {
-        if (args[i] == "--port" && int.TryParse(args[i + 1], out var p))
-        {
-            port = p;
-        }
+        Console.OutputEncoding = Encoding.UTF8;
+        Console.InputEncoding = Encoding.UTF8;
+
+        CultureInfo.CurrentUICulture = new CultureInfo("ru-RU");
+        CultureInfo.DefaultThreadCurrentUICulture = new CultureInfo("ru-RU");
+
+        var services = new ServiceCollection()
+            .AddDealRadar();
+
+        using var provider = services.BuildServiceProvider();
+
+        var runner = provider.GetRequiredService<CliRunner>();
+        return await runner.RunAsync(args);
     }
-
-    using var server = MockPartnerServer.Start(port);
-    Console.WriteLine($"Mock-сервер партнёров слушает http://localhost:{server.Port}");
-    Console.WriteLine("Справка и список товаров: http://localhost:" + server.Port + "/");
-    Console.WriteLine("Остановить: Ctrl+C");
-    Console.ReadLine();
-    return;
 }
-
-Console.WriteLine("DealRadar — шаблон проекта Т-Академии.");
-Console.WriteLine("Ничего ещё не реализовано. Начни с README.");
