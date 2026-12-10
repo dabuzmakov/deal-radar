@@ -1,6 +1,5 @@
 using System.CommandLine;
 using DealRadar.App.Configuration;
-using DealRadar.App.Exceptions;
 using DealRadar.App.Logging;
 using DealRadar.App.Polling;
 

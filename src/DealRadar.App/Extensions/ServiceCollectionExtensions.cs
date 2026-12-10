@@ -21,6 +21,7 @@ public static class ServiceCollectionExtensions
         services.AddSingleton<IConfigReader, JsonConfigReader>();
         services.AddSingleton<DealRadarConfigValidator>();
         services.AddSingleton<OfferValidator>();
+        services.AddSingleton<BestOfferSelector>();
 
         services.AddSingleton<ILogger, ConsoleLogger>();
 
