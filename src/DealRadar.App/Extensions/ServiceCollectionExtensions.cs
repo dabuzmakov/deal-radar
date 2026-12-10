@@ -25,6 +25,7 @@ public static class ServiceCollectionExtensions
         services.AddSingleton<TimeProvider>(TimeProvider.System);
         services.AddSingleton<DealRadarClientFactory>();
         services.AddSingleton<IProviderAdapter, ProviderAAdapter>();
+        services.AddSingleton<IProviderAdapter, ProviderBAdapter>();
         services.AddSingleton<ProviderPoller>();
 
         services.AddSingleton<CheckCommand>();
