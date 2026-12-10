@@ -6,6 +6,7 @@ using DealRadar.App.Client.Adapters;
 using DealRadar.App.Configuration;
 using DealRadar.App.Domain;
 using DealRadar.App.History;
+using DealRadar.App.Alerts;
 using DealRadar.App.Logging;
 using DealRadar.App.Polling;
 using DealRadar.App.Reporting;
@@ -23,6 +24,7 @@ public static class ServiceCollectionExtensions
         services.AddSingleton<DealRadarConfigValidator>();
         services.AddSingleton<OfferValidator>();
         services.AddSingleton<BestOfferSelector>();
+        services.AddSingleton<AlertManager>();
         services.AddSingleton(_ => new PriceHistory(
             Path.Combine(AppContext.BaseDirectory, "price-history.jsonl")));
 

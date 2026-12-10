@@ -1,5 +1,6 @@
 using System.CommandLine;
 using DealRadar.App.Configuration;
+using DealRadar.App.History;
 using DealRadar.App.Logging;
 using DealRadar.App.Polling;
 
@@ -12,19 +13,22 @@ public class CheckCommand : CommandFactory<RootCommand>
     private readonly CheckCommandValidator _validator;
     private readonly DealRadarConfigValidator _configValidator;
     private readonly ProviderPoller _providerPoller;
+    private readonly PriceHistory _history;
 
     public CheckCommand(
         ILogger logger,
         IConfigReader configReader,
         CheckCommandValidator commandValidator,
         DealRadarConfigValidator configValidator,
-        ProviderPoller providerPoller)
+        ProviderPoller providerPoller,
+        PriceHistory history)
     {
         _logger = logger;
         _configReader = configReader;
         _validator = commandValidator;
         _configValidator = configValidator;
         _providerPoller = providerPoller;
+        _history = history;
     }
 
     protected override RootCommand CreateCommand() =>
