@@ -78,27 +78,6 @@ public class CheckCommand : CommandFactory<RootCommand>
 
         var responses = await _providerPoller.PollAsync(config);
 
-        foreach (var response in responses)
-        {
-            if (response.Offer is { } offer)
-            {
-                _logger.LogInfo(
-                    $"{offer.ProviderId}: получен оффер для {offer.ProductId}: " +
-                    $"{offer.Price.AmountMinor} {offer.Price.Currency}, " +
-                    $"доставка {offer.DeliveryDays} дн.");
-            }
-            else if (response.Error is { } error)
-            {
-                _logger.LogInfo(
-                    $"{response.Request.Provider.Id} для {response.Request.Product.Id}: {error}");
-            }
-            else
-            {
-                _logger.LogInfo(
-                    $"{response.Request.Provider.Id} для {response.Request.Product.Id}: оффер не найден.");
-            }
-        }
-
         return responses.Any(response => response.Offer is not null) ? 0 : 1;
     }
 }

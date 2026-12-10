@@ -33,40 +33,46 @@ public class DealRadarClient : IDisposable
                 request, $"Не найден адаптер для провайдера '{request.Provider.Id}'.");
         }
 
+        HttpStatusCode? statusCode = null;
+
         try
         {
             using var response = await SendWithRetryAsync(request, adapter);
+            statusCode = response.StatusCode;
 
             if (!response.IsSuccessStatusCode)
             {
                 return CreateResponseWithError(
-                    request, $"Провайдер '{request.Provider.Id}' вернул HTTP {(int)response.StatusCode}.");
+                    request,
+                    $"Провайдер '{request.Provider.Id}' вернул HTTP {(int)response.StatusCode}.",
+                    statusCode);
             }
 
             var content = await response.Content.ReadAsStringAsync();
             var offer = adapter.ParseResponse(request, content);
 
-            return new ProductResponse(request, offer, Error: null);
+            return new ProductResponse(request, offer, Error: null, statusCode);
         }
         catch (TimeoutException)
         {
             return CreateResponseWithError(
-                request, $"Превышено время ожидания ответа от провайдера '{request.Provider.Id}' ({_config.TimeoutMs} мс).");
+                request,
+                $"Превышено время ожидания ответа от провайдера '{request.Provider.Id}' ({_config.TimeoutMs} мс).",
+                statusCode);
         }
         catch (HttpRequestException exception)
         {
             return CreateResponseWithError(
-                request, $"Ошибка запроса к провайдеру '{request.Provider.Id}': {exception.Message}");
+                request,
+                $"Ошибка запроса к провайдеру '{request.Provider.Id}': {exception.Message}",
+                statusCode);
         }
-        catch (OfferValidationException exception)
+        catch (Exception exception) when (exception is JsonException or FormatException or OfferValidationException)
         {
             return CreateResponseWithError(
-                request, $"Провайдер '{request.Provider.Id}' вернул некорректный оффер: {exception.Message}");
-        }
-        catch (Exception exception) when (exception is JsonException or FormatException)
-        {
-            return CreateResponseWithError(
-                request, $"Некорректный ответ провайдера '{request.Provider.Id}': {exception.Message}");
+                request,
+                $"Некорректный ответ провайдера '{request.Provider.Id}': {exception.Message}",
+                statusCode);
         }
     }
 
@@ -132,8 +138,11 @@ public class DealRadarClient : IDisposable
     private static bool IsRetryable(HttpStatusCode statusCode) =>
         statusCode == HttpStatusCode.TooManyRequests || (int)statusCode is >= 500 and <= 599;
 
-    private static ProductResponse CreateResponseWithError(ProductRequest request, string message) =>
-        new(request, Offer: null, Error: message);
+    private static ProductResponse CreateResponseWithError(
+        ProductRequest request,
+        string message,
+        HttpStatusCode? statusCode = null) =>
+        new(request, Offer: null, Error: message, StatusCode: statusCode);
 
     public void Dispose()
     {
