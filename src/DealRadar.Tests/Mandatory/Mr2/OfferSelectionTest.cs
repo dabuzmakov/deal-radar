@@ -14,29 +14,25 @@ namespace DealRadar.Tests.Mandatory.Mr2;
 /// </summary>
 public class OfferSelectionTest
 {
-    [Fact(DisplayName = "Выбирается минимальная цена",
-          Skip = "MR2: реализуй тест и удали эту строку")]
+    [Fact(DisplayName = "Выбирается минимальная цена")]
     public void CheapestOfferWins()
     {
         Assert.Fail("Тест не реализован");
     }
 
-    [Fact(DisplayName = "При равной цене побеждает меньший срок доставки",
-          Skip = "MR2: реализуй тест и удали эту строку")]
+    [Fact(DisplayName = "При равной цене побеждает меньший срок доставки")]
     public void DeliveryBreaksPriceTie()
     {
         Assert.Fail("Тест не реализован");
     }
 
-    [Fact(DisplayName = "При полном равенстве побеждает меньший providerId",
-          Skip = "MR2: реализуй тест и удали эту строку")]
+    [Fact(DisplayName = "При полном равенстве побеждает меньший providerId")]
     public void ProviderIdBreaksFullTie()
     {
         Assert.Fail("Тест не реализован");
     }
 
-    [Fact(DisplayName = "Недоступные офферы не учитываются",
-          Skip = "MR2: реализуй тест и удали эту строку")]
+    [Fact(DisplayName = "Недоступные офферы не учитываются")]
     public void UnavailableOffersAreIgnored()
     {
         Assert.Fail("Тест не реализован");
