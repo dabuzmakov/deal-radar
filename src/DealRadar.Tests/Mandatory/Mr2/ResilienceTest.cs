@@ -74,7 +74,7 @@ public class ResilienceTest : IClassFixture<TestServiceProvider>
         var response = await responseTask;
 
         response.Offer.Should()
-            .BeEquivalentTo(CreateExpectedOffer("provider-a"));;
+            .BeEquivalentTo(CreateExpectedOffer("provider-a")); ;
     }
 
     [Fact(DisplayName = "Ошибка 429 не теряется")]

@@ -38,7 +38,7 @@ public class MarkdownReportBuilder : ReportBuilder
             var providerId = Escape(response.Request.Provider.Id);
             var price = response.Offer is null ? "—" : FormatPrice(response.Offer.Price);
             var delivery = response.Offer is null ? "—" : $"{response.Offer.DeliveryDays} дн.";
-            var availability = response.Offer is null? "—" : response.Offer.InStock ? "да" : "нет";
+            var availability = response.Offer is null ? "—" : response.Offer.InStock ? "да" : "нет";
             var result = response.Status.GetName(response.StatusCode);
 
             report.AppendLine($"| {providerId} | {price} | {delivery} | {availability} | {result} |");
@@ -77,7 +77,7 @@ public class MarkdownReportBuilder : ReportBuilder
         }
     }
 
-    private static string FormatPrice(Money price) 
+    private static string FormatPrice(Money price)
         => $"amountMinor={price.AmountMinor.ToString(CultureInfo.InvariantCulture)}, currency={Escape(price.Currency)}";
 
     private static string Escape(string value) => value
