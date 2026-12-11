@@ -30,7 +30,9 @@ public class DealRadarClient : IDisposable
         if (adapter is null)
         {
             return CreateResponseWithError(
-                request, $"Не найден адаптер для провайдера '{request.Provider.Id}'.");
+                request,
+                $"Не найден адаптер для провайдера '{request.Provider.Id}'.",
+                status: ProductResponseStatus.RequestError);
         }
 
         HttpStatusCode? statusCode = null;
@@ -45,7 +47,8 @@ public class DealRadarClient : IDisposable
                 return CreateResponseWithError(
                     request,
                     $"Провайдер '{request.Provider.Id}' вернул HTTP {(int)response.StatusCode}.",
-                    statusCode);
+                    statusCode,
+                    ProductResponseStatus.HttpError);
             }
 
             var content = await response.Content.ReadAsStringAsync();
@@ -58,21 +61,24 @@ public class DealRadarClient : IDisposable
             return CreateResponseWithError(
                 request,
                 $"Превышено время ожидания ответа от провайдера '{request.Provider.Id}' ({_config.TimeoutMs} мс).",
-                statusCode);
+                statusCode,
+                ProductResponseStatus.Timeout);
         }
         catch (HttpRequestException exception)
         {
             return CreateResponseWithError(
                 request,
                 $"Ошибка запроса к провайдеру '{request.Provider.Id}': {exception.Message}",
-                statusCode);
+                statusCode,
+                ProductResponseStatus.RequestError);
         }
         catch (Exception exception) when (exception is JsonException or FormatException or OfferValidationException)
         {
             return CreateResponseWithError(
                 request,
                 $"Некорректный ответ провайдера '{request.Provider.Id}': {exception.Message}",
-                statusCode);
+                statusCode,
+                ProductResponseStatus.InvalidResponse);
         }
     }
 
@@ -141,8 +147,12 @@ public class DealRadarClient : IDisposable
     private static ProductResponse CreateResponseWithError(
         ProductRequest request,
         string message,
-        HttpStatusCode? statusCode = null) =>
-        new(request, Offer: null, Error: message, StatusCode: statusCode);
+        HttpStatusCode? statusCode = null,
+        ProductResponseStatus status = ProductResponseStatus.Error) =>
+        new ProductResponse(request, Offer: null, Error: message, StatusCode: statusCode)
+        {
+            Status = status,
+        };
 
     public void Dispose()
     {

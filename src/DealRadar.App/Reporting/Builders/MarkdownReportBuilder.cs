@@ -2,7 +2,6 @@ using System.Globalization;
 using System.Text;
 using DealRadar.App.Domain;
 using DealRadar.App.Extensions;
-using DealRadar.App.Polling;
 
 namespace DealRadar.App.Reporting.Builders;
 
@@ -39,11 +38,7 @@ public class MarkdownReportBuilder : ReportBuilder
             var providerId = Escape(response.Request.Provider.Id);
             var price = response.Offer is null ? "—" : FormatPrice(response.Offer.Price);
             var delivery = response.Offer is null ? "—" : $"{response.Offer.DeliveryDays} дн.";
-            var result = response.Error is not null
-                ? Escape(response.Error)
-                : response.Offer is null
-                    ? FormatStatusCode(response) ?? "Предложение не найдено"
-                    : FormatStatusCode(response) ?? "OK";
+            var result = response.Status.GetName(response.StatusCode);
 
             report.AppendLine($"| {providerId} | {price} | {delivery} | {result} |");
         }
@@ -83,11 +78,6 @@ public class MarkdownReportBuilder : ReportBuilder
 
     private static string FormatPrice(Money price) 
         => $"amountMinor={price.AmountMinor.ToString(CultureInfo.InvariantCulture)}, currency={Escape(price.Currency)}";
-
-    private static string? FormatStatusCode(ProductResponse response) 
-        => response.StatusCode is { } code
-            ? $"HTTP {(int)code} {code}"
-            : null;
 
     private static string Escape(string value) => value
         .Replace("|", "\\|", StringComparison.Ordinal)
