@@ -43,7 +43,7 @@ public class ResilienceTest : IClassFixture<TestServiceProvider>
 
         var poller = _serviceProvider.Services.GetRequiredService<ProviderPoller>();
         var pollTask = poller.PollAsync(config);
-        await Task.Delay(100);
+        await Task.Delay(200);
         _serviceProvider.TimeProvider.Advance(TimeSpan.FromMilliseconds(300));
         var responses = await pollTask;
 
