@@ -30,17 +30,18 @@ public class MarkdownReportBuilder : ReportBuilder
         report.AppendLine();
         report.AppendLine($"## {Escape(product.ProductId)}");
         report.AppendLine();
-        report.AppendLine("| Провайдер | Цена | Доставка | Результат |");
-        report.AppendLine("|---|---:|---:|---|");
+        report.AppendLine("| Провайдер | Цена | Доставка | В наличии | Результат |");
+        report.AppendLine("|---|---:|---:|:---:|---|");
 
         foreach (var response in product.ProviderResponses)
         {
             var providerId = Escape(response.Request.Provider.Id);
             var price = response.Offer is null ? "—" : FormatPrice(response.Offer.Price);
             var delivery = response.Offer is null ? "—" : $"{response.Offer.DeliveryDays} дн.";
+            var availability = response.Offer is null? "—" : response.Offer.InStock ? "да" : "нет";
             var result = response.Status.GetName(response.StatusCode);
 
-            report.AppendLine($"| {providerId} | {price} | {delivery} | {result} |");
+            report.AppendLine($"| {providerId} | {price} | {delivery} | {availability} | {result} |");
         }
 
         if (product.BestOffer is { } bestOffer)
