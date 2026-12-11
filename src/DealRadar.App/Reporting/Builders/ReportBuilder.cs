@@ -2,10 +2,12 @@ using DealRadar.App.Alerts;
 using DealRadar.App.Domain;
 using DealRadar.App.Polling;
 
-namespace DealRadar.App.Reporting;
+namespace DealRadar.App.Reporting.Builders;
 
-public class ReportBuilder
+public abstract class ReportBuilder
 {
+    public abstract FileFormat OutputFormat { get; }
+
     public ReportData Build(
         IReadOnlyList<ProductResponse> responses,
         IReadOnlyDictionary<string, Offer> bestOffers,
@@ -27,9 +29,16 @@ public class ReportBuilder
                 StringComparer.Ordinal);
 
         return new ReportData(
-            DateTime.UtcNow,
+            DateTimeOffset.UtcNow,
             DetermineLaunchStatus(responses),
             productSummaries);
+    }
+
+    public abstract string BuildReport(ReportData reportData);
+
+    public Task SaveAsync(string path, ReportData reportData)
+    {
+        return File.WriteAllTextAsync(path, BuildReport(reportData));
     }
 
     private static LaunchStatus DetermineLaunchStatus(IReadOnlyCollection<ProductResponse> responses)

@@ -9,8 +9,8 @@ using DealRadar.App.History;
 using DealRadar.App.Alerts;
 using DealRadar.App.Logging;
 using DealRadar.App.Polling;
-using DealRadar.App.Reporting;
 using Microsoft.Extensions.DependencyInjection;
+using DealRadar.App.Reporting.Builders;
 
 namespace DealRadar.App.Extensions;
 
@@ -18,9 +18,8 @@ public static class ServiceCollectionExtensions
 {
     public static IServiceCollection AddDealRadar(this IServiceCollection services)
     {
-        services.AddSingleton<IReportBuilder, MarkdownReportBuilder>();
-        services.AddSingleton<IReportBuilder, JsonReportBuilder>();
-        services.AddSingleton<ReportBuilder>();
+        services.AddSingleton<ReportBuilder, MarkdownReportBuilder>();
+        services.AddSingleton<ReportBuilder, JsonReportBuilder>();
         services.AddSingleton<IConfigReader, JsonConfigReader>();
         services.AddSingleton<DealRadarConfigValidator>();
         services.AddSingleton<OfferValidator>();
