@@ -26,8 +26,7 @@ public class CheckCommandValidator
     {
         ValidateConfig(result);
         ValidateCheckMode(result);
-        ValidateOutputPath(result,
-            ValidateOutputFormat(result));
+        ValidateOutputPath(result, ValidateOutputFormat(result));
         ValidateNotifyFile(result);
     }
 
@@ -93,7 +92,6 @@ public class CheckCommandValidator
             ValidateNotBlank(outputPath, "--output-path");
 
             var extension = Path.GetExtension(outputPath);
-
             var validExtension = string.Equals(extension, expectedExtension, StringComparison.OrdinalIgnoreCase);
 
             if (!validExtension)
