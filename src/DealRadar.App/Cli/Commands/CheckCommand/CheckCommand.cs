@@ -1,8 +1,11 @@
 using System.CommandLine;
+using DealRadar.App.Alerts;
 using DealRadar.App.Configuration;
-using DealRadar.App.Exceptions;
+using DealRadar.App.Domain;
+using DealRadar.App.History;
 using DealRadar.App.Logging;
 using DealRadar.App.Polling;
+using DealRadar.App.Reporting.Builders;
 
 namespace DealRadar.App.Cli.Commands.CheckCommand;
 
@@ -11,21 +14,31 @@ public class CheckCommand : CommandFactory<RootCommand>
     private readonly ILogger _logger;
     private readonly IConfigReader _configReader;
     private readonly CheckCommandValidator _validator;
-    private readonly DealRadarConfigValidator _configValidator;
     private readonly ProviderPoller _providerPoller;
+    private readonly PriceHistory _history;
+    private readonly AlertManager _alertManager;
+    private readonly BestOfferSelector _bestOfferSelector;
+    private readonly ReportBuilder _reportBuilder;
 
     public CheckCommand(
         ILogger logger,
         IConfigReader configReader,
         CheckCommandValidator commandValidator,
-        DealRadarConfigValidator configValidator,
-        ProviderPoller providerPoller)
+        ProviderPoller providerPoller,
+        PriceHistory history,
+        AlertManager alertManager,
+        BestOfferSelector bestOfferSelector,
+        IEnumerable<ReportBuilder> reportBuilders)
     {
         _logger = logger;
         _configReader = configReader;
         _validator = commandValidator;
-        _configValidator = configValidator;
         _providerPoller = providerPoller;
+        _history = history;
+        _alertManager = alertManager;
+        _bestOfferSelector = bestOfferSelector;
+        _reportBuilder = reportBuilders.Single(
+            builder => builder.OutputFormat.Name == "markdown");
     }
 
     protected override RootCommand CreateCommand() =>
@@ -76,29 +89,25 @@ public class CheckCommand : CommandFactory<RootCommand>
             config = config.WithProduct(result.GetValue<string>("--product")!);
         }
 
+        var priceHistory = await _history.LoadLastPricesAsync();
         var responses = await _providerPoller.PollAsync(config);
 
-        foreach (var response in responses)
+        var offers = responses
+            .Where(response => response.Offer is not null)
+            .Select(response => response.Offer!);
+
+        var bestOffers = _bestOfferSelector.SelectBestOffers(offers, config.Currency);
+        var alerts = _alertManager.CreateAlerts(config.Products, bestOffers, priceHistory);
+
+        foreach (var (productId, offer) in bestOffers)
         {
-            if (response.Offer is { } offer)
-            {
-                _logger.LogInfo(
-                    $"{offer.ProviderId}: получен оффер для {offer.ProductId}: " +
-                    $"{offer.Price.AmountMinor} {offer.Price.Currency}, " +
-                    $"доставка {offer.DeliveryDays} дн.");
-            }
-            else if (response.Error is { } error)
-            {
-                _logger.LogInfo(
-                    $"{response.Request.Provider.Id} для {response.Request.Product.Id}: {error}");
-            }
-            else
-            {
-                _logger.LogInfo(
-                    $"{response.Request.Provider.Id} для {response.Request.Product.Id}: оффер не найден.");
-            }
+            await _history.WriteAsync(new PriceHistoryEntry(productId, offer.Price));
         }
 
-        return responses.Any(response => response.Offer is not null) ? 0 : 1;
+        var reportData = _reportBuilder.Build(responses, bestOffers, alerts);
+        var report = _reportBuilder.BuildReport(reportData);
+        _logger.LogInfo(report);
+
+        return responses.All(response => response.Error is not null) ? 1 : 0;
     }
 }

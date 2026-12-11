@@ -1,0 +1,9 @@
+﻿namespace DealRadar.Tests.Support;
+
+public class FakeHttpMessageHandler(
+        Func<HttpRequestMessage, CancellationToken, Task<HttpResponseMessage>> sendAsync) : HttpMessageHandler
+{
+    protected override Task<HttpResponseMessage> SendAsync(
+        HttpRequestMessage request,
+        CancellationToken cancellationToken) => sendAsync(request, cancellationToken);
+}

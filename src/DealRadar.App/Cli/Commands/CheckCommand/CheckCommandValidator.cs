@@ -1,7 +1,7 @@
 using System.CommandLine;
 using DealRadar.App.Configuration;
 using DealRadar.App.Exceptions;
-using DealRadar.App.Reporting;
+using DealRadar.App.Reporting.Builders;
 
 namespace DealRadar.App.Cli.Commands.CheckCommand;
 
@@ -11,7 +11,7 @@ public class CheckCommandValidator
     private readonly HashSet<string> _supportedConfigExtensions;
 
     public CheckCommandValidator(
-        IEnumerable<IReportBuilder> reportBuilders,
+        IEnumerable<ReportBuilder> reportBuilders,
         IEnumerable<IConfigReader> configReaders)
     {
         _supportedFormats = reportBuilders
@@ -26,8 +26,7 @@ public class CheckCommandValidator
     {
         ValidateConfig(result);
         ValidateCheckMode(result);
-        ValidateOutputPath(result,
-            ValidateOutputFormat(result));
+        ValidateOutputPath(result, ValidateOutputFormat(result));
         ValidateNotifyFile(result);
     }
 
@@ -93,7 +92,6 @@ public class CheckCommandValidator
             ValidateNotBlank(outputPath, "--output-path");
 
             var extension = Path.GetExtension(outputPath);
-
             var validExtension = string.Equals(extension, expectedExtension, StringComparison.OrdinalIgnoreCase);
 
             if (!validExtension)

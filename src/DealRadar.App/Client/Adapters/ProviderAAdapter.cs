@@ -1,42 +1,36 @@
-using System.Text.Json;
 using DealRadar.App.Client.DTO_s;
 using DealRadar.App.Domain;
 using DealRadar.App.Polling;
 
 namespace DealRadar.App.Client.Adapters;
 
-public sealed class ProviderAAdapter : IProviderAdapter
+public sealed class ProviderAAdapter : ProviderAdapterBase<ProviderAResponse>
 {
-    private static readonly JsonSerializerOptions SerializerOptions = new()
+    public ProviderAAdapter(OfferValidator offerValidator)
+        : base(offerValidator)
     {
-        PropertyNameCaseInsensitive = true,
-    };
-
-    public string ProviderId => "provider-a";
-
-    public HttpRequestMessage CreateRequest(ProductRequest request)
-    {
-        var uriBuilder = new UriBuilder(request.Provider.Url);
-        var productQuery = $"product={Uri.EscapeDataString(request.Product.Id)}";
-        var existingQuery = uriBuilder.Query.TrimStart('?');
-        uriBuilder.Query = string.IsNullOrEmpty(existingQuery)
-            ? productQuery
-            : $"{existingQuery}&{productQuery}";
-
-        return new HttpRequestMessage(HttpMethod.Get, uriBuilder.Uri);
     }
 
-    public Offer? ParseResponse(ProductRequest request, string content)
-    {
-        var response = JsonSerializer.Deserialize<ProviderAResponse>(content, SerializerOptions)
-            ?? throw new JsonException("Ответ провайдера не должен быть null.");
+    public override string ProviderId => "provider-a";
 
-        if (string.IsNullOrWhiteSpace(response.Currency)
+    protected override Offer? MapResponse(ProductRequest request, ProviderAResponse response)
+    {
+        if (response.Title is null
+            && response.Price is null
+            && response.Currency is null
+            && response.DeliveryDays is null
+            && response.InStock is null
+            && response.Link is null)
+        {
+            return null;
+        }
+
+        if (response.Title is null
             || response.Price is null
+            || response.Currency is null
             || response.DeliveryDays is null
             || response.InStock is null
-            || string.IsNullOrWhiteSpace(response.Link)
-            || string.IsNullOrWhiteSpace(response.Title))
+            || response.Link is null)
         {
             throw new FormatException("Ответ provider-a не содержит обязательные поля оффера.");
         }

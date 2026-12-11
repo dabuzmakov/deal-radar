@@ -1,3 +1,4 @@
+using DealRadar.App.Client.Adapters;
 using DealRadar.App.Domain;
 using DealRadar.App.Exceptions;
 
@@ -5,6 +6,15 @@ namespace DealRadar.App.Configuration;
 
 public class DealRadarConfigValidator
 {
+    private readonly IReadOnlySet<string> _registeredProviderIds;
+
+    public DealRadarConfigValidator(IEnumerable<IProviderAdapter> adapters)
+    {
+        _registeredProviderIds = adapters
+            .Select(adapter => adapter.ProviderId)
+            .ToHashSet(StringComparer.Ordinal);
+    }
+
     public void Validate(DealRadarConfig config)
     {
         if (config is null)
@@ -43,7 +53,7 @@ public class DealRadarConfigValidator
         }
     }
 
-    private static void ValidateProviders(IReadOnlyList<Provider>? providers)
+    private void ValidateProviders(IReadOnlyList<Provider>? providers)
     {
         if (providers is null || providers.Count == 0)
         {
@@ -62,6 +72,12 @@ public class DealRadarConfigValidator
             if (string.IsNullOrWhiteSpace(provider.Id))
             {
                 throw new OptionsValidationException("Идентификатор провайдера не должен быть пустым.");
+            }
+
+            if (!_registeredProviderIds.Contains(provider.Id))
+            {
+                throw new OptionsValidationException(
+                    $"Провайдер не зарегистрирован в приложении: {provider.Id}.");
             }
 
             if (!ids.Add(provider.Id))

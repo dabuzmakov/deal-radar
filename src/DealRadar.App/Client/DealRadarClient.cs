@@ -1,6 +1,7 @@
 using System.Net;
 using System.Text.Json;
 using DealRadar.App.Client.Adapters;
+using DealRadar.App.Exceptions;
 using DealRadar.App.Polling;
 
 namespace DealRadar.App.Client;
@@ -29,38 +30,55 @@ public class DealRadarClient : IDisposable
         if (adapter is null)
         {
             return CreateResponseWithError(
-                request, $"Не найден адаптер для провайдера '{request.Provider.Id}'.");
+                request,
+                $"Не найден адаптер для провайдера '{request.Provider.Id}'.",
+                status: ProductResponseStatus.RequestError);
         }
+
+        HttpStatusCode? statusCode = null;
 
         try
         {
             using var response = await SendWithRetryAsync(request, adapter);
+            statusCode = response.StatusCode;
 
             if (!response.IsSuccessStatusCode)
             {
                 return CreateResponseWithError(
-                    request, $"Провайдер '{request.Provider.Id}' вернул HTTP {(int)response.StatusCode}.");
+                    request,
+                    $"Провайдер '{request.Provider.Id}' вернул HTTP {(int)response.StatusCode}.",
+                    statusCode,
+                    ProductResponseStatus.HttpError);
             }
 
             var content = await response.Content.ReadAsStringAsync();
             var offer = adapter.ParseResponse(request, content);
 
-            return new ProductResponse(request, offer, Error: null);
+            return new ProductResponse(request, offer, Error: null, statusCode);
         }
         catch (TimeoutException)
         {
             return CreateResponseWithError(
-                request, $"Превышено время ожидания ответа от провайдера '{request.Provider.Id}' ({_config.TimeoutMs} мс).");
+                request,
+                $"Превышено время ожидания ответа от провайдера '{request.Provider.Id}' ({_config.TimeoutMs} мс).",
+                statusCode,
+                ProductResponseStatus.Timeout);
         }
         catch (HttpRequestException exception)
         {
             return CreateResponseWithError(
-                request, $"Ошибка запроса к провайдеру '{request.Provider.Id}': {exception.Message}");
+                request,
+                $"Ошибка запроса к провайдеру '{request.Provider.Id}': {exception.Message}",
+                statusCode,
+                ProductResponseStatus.RequestError);
         }
-        catch (Exception exception) when (exception is JsonException or FormatException)
+        catch (Exception exception) when (exception is JsonException or FormatException or OfferValidationException)
         {
             return CreateResponseWithError(
-                request, $"Некорректный ответ провайдера '{request.Provider.Id}': {exception.Message}");
+                request,
+                $"Некорректный ответ провайдера '{request.Provider.Id}': {exception.Message}",
+                statusCode,
+                ProductResponseStatus.InvalidResponse);
         }
     }
 
@@ -126,8 +144,15 @@ public class DealRadarClient : IDisposable
     private static bool IsRetryable(HttpStatusCode statusCode) =>
         statusCode == HttpStatusCode.TooManyRequests || (int)statusCode is >= 500 and <= 599;
 
-    private static ProductResponse CreateResponseWithError(ProductRequest request, string message) =>
-        new(request, Offer: null, Error: message);
+    private static ProductResponse CreateResponseWithError(
+        ProductRequest request,
+        string message,
+        HttpStatusCode? statusCode = null,
+        ProductResponseStatus status = ProductResponseStatus.Error) =>
+        new ProductResponse(request, Offer: null, Error: message, StatusCode: statusCode)
+        {
+            Status = status,
+        };
 
     public void Dispose()
     {
