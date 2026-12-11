@@ -1,7 +1,7 @@
 using System.Globalization;
 using System.Text;
-using DealRadar.App.Alerts;
 using DealRadar.App.Domain;
+using DealRadar.App.Extensions;
 using DealRadar.App.Polling;
 
 namespace DealRadar.App.Reporting.Builders;
@@ -16,7 +16,7 @@ public class MarkdownReportBuilder : ReportBuilder
 
         report.AppendLine("# Deal Radar");
         report.AppendLine($"Время запуска: {reportData.LaunchTime:O}");
-        report.AppendLine($"Статус: {GetStatusText(reportData.Status)}");
+        report.AppendLine($"Статус: {reportData.Status.GetName()}");
 
         foreach (var product in reportData.Products.Values)
         {
@@ -38,9 +38,7 @@ public class MarkdownReportBuilder : ReportBuilder
         {
             var providerId = Escape(response.Request.Provider.Id);
             var price = response.Offer is null ? "—" : FormatPrice(response.Offer.Price);
-            var delivery = response.Offer is null
-                ? "—"
-                : $"{response.Offer.DeliveryDays} дн.";
+            var delivery = response.Offer is null ? "—" : $"{response.Offer.DeliveryDays} дн.";
             var result = response.Error is not null
                 ? Escape(response.Error)
                 : response.Offer is null
@@ -62,7 +60,7 @@ public class MarkdownReportBuilder : ReportBuilder
             report.AppendLine();
             foreach (var alert in product.Alerts)
             {
-                report.AppendLine($"Алерт: {GetAlertText(alert.Type)}");
+                report.AppendLine($"Алерт: {alert.Type.GetName()}");
             }
         }
 
@@ -74,6 +72,7 @@ public class MarkdownReportBuilder : ReportBuilder
         {
             report.AppendLine();
             report.AppendLine("Ошибки провайдеров:");
+
             foreach (var response in errors)
             {
                 report.AppendLine(
@@ -82,27 +81,13 @@ public class MarkdownReportBuilder : ReportBuilder
         }
     }
 
-    private static string FormatPrice(Money price) =>
-        $"amountMinor={price.AmountMinor.ToString(CultureInfo.InvariantCulture)}, currency={Escape(price.Currency)}";
+    private static string FormatPrice(Money price) 
+        => $"amountMinor={price.AmountMinor.ToString(CultureInfo.InvariantCulture)}, currency={Escape(price.Currency)}";
 
-    private static string? FormatStatusCode(ProductResponse response) => response.StatusCode is { } code
-        ? $"HTTP {(int)code} {code}"
-        : null;
-
-    private static string GetStatusText(LaunchStatus status) => status switch
-    {
-        LaunchStatus.Succeeded => "завершено успешно",
-        LaunchStatus.CompletedWithProviderErrors => "завершено с ошибками отдельных провайдеров",
-        LaunchStatus.Failed => "завершено с ошибкой",
-        _ => throw new ArgumentOutOfRangeException(nameof(status), status, null),
-    };
-
-    private static string GetAlertText(AlertType type) => type switch
-    {
-        AlertType.TargetPriceReached => "target_price_reached",
-        AlertType.PriceDrop => "price_drop",
-        _ => throw new ArgumentOutOfRangeException(nameof(type), type, null),
-    };
+    private static string? FormatStatusCode(ProductResponse response) 
+        => response.StatusCode is { } code
+            ? $"HTTP {(int)code} {code}"
+            : null;
 
     private static string Escape(string value) => value
         .Replace("|", "\\|", StringComparison.Ordinal)
