@@ -118,6 +118,17 @@ public class CheckCommand : CommandFactory<RootCommand>
         var reportData = reportBuilder.Build(responses, bestOffers, alerts);
         var report = reportBuilder.BuildReport(reportData);
 
+        var outputPath = result.GetValue<string>("--output-path");
+
+        if (!string.IsNullOrWhiteSpace(outputPath))
+        {
+            await reportBuilder.SaveAsync(outputPath, reportData);
+        }
+        else
+        {
+            _logger.LogInfo(report);
+        }
+
         return responses.All(response => response.Error is not null) ? 1 : 0;
     }
 }

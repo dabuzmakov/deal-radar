@@ -90,6 +90,7 @@ public class CheckCommandValidator
         if (result.GetResult("--output-path") is not null)
         {
             ValidateNotBlank(outputPath, "--output-path");
+            ValidateWritableFilePath(outputPath!, "--output-path");
 
             var extension = Path.GetExtension(outputPath);
             var validExtension = string.Equals(extension, expectedExtension, StringComparison.OrdinalIgnoreCase);
