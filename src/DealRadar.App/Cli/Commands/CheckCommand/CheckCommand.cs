@@ -18,7 +18,7 @@ public class CheckCommand : CommandFactory<RootCommand>
     private readonly PriceHistory _history;
     private readonly AlertManager _alertManager;
     private readonly BestOfferSelector _bestOfferSelector;
-    private readonly ReportBuilder _reportBuilder;
+    private IReadOnlyList<ReportBuilder> _reportBuilders;
 
     public CheckCommand(
         ILogger logger,
@@ -37,8 +37,7 @@ public class CheckCommand : CommandFactory<RootCommand>
         _history = history;
         _alertManager = alertManager;
         _bestOfferSelector = bestOfferSelector;
-        _reportBuilder = reportBuilders.Single(
-            builder => builder.OutputFormat.Name == "markdown");
+        _reportBuilders = reportBuilders.ToList();
     }
 
     protected override RootCommand CreateCommand() =>
@@ -104,9 +103,10 @@ public class CheckCommand : CommandFactory<RootCommand>
             await _history.WriteAsync(new PriceHistoryEntry(productId, offer.Price));
         }
 
-        var reportData = _reportBuilder.Build(responses, bestOffers, alerts);
-        var report = _reportBuilder.BuildReport(reportData);
-        _logger.LogInfo(report);
+        var outputFormat = result.GetValue<string>("--output-format");
+        var reportBuilder = _reportBuilders.Single(builder => builder.OutputFormat.Name == outputFormat);
+        var reportData = reportBuilder.Build(responses, bestOffers, alerts);
+        var report = reportBuilder.BuildReport(reportData);
 
         return responses.All(response => response.Error is not null) ? 1 : 0;
     }

@@ -20,7 +20,12 @@ public class AlertManager
 
             if (bestOffer.Price.AmountMinor <= product.TargetPriceMinor)
             {
-                alerts.Add(new Alert(AlertType.TargetPriceReached, product.Id));
+                alerts.Add(
+                    new Alert(
+                        AlertType.TargetPriceReached, 
+                        product.Id, bestOffer.ProviderId, 
+                        bestOffer.Price)
+                    );
             }
 
             if (priceHistory.TryGetValue(product.Id, out var previousPrice)
@@ -30,7 +35,13 @@ public class AlertManager
                     StringComparison.OrdinalIgnoreCase)
                 && bestOffer.Price.AmountMinor < previousPrice.AmountMinor)
             {
-                alerts.Add(new Alert(AlertType.PriceDrop, product.Id));
+                alerts.Add(
+                    new Alert(
+                        AlertType.PriceDrop, 
+                        product.Id, 
+                        bestOffer.ProviderId, 
+                        bestOffer.Price)
+                    );
             }
         }
 
