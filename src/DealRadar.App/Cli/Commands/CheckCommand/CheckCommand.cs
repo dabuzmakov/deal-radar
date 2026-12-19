@@ -17,6 +17,7 @@ public class CheckCommand : CommandFactory<RootCommand>
     private readonly ProviderPoller _providerPoller;
     private readonly PriceHistory _history;
     private readonly AlertManager _alertManager;
+    private readonly AlertWriter _alertWriter;
     private readonly BestOfferSelector _bestOfferSelector;
     private IReadOnlyList<ReportBuilder> _reportBuilders;
 
@@ -27,6 +28,7 @@ public class CheckCommand : CommandFactory<RootCommand>
         ProviderPoller providerPoller,
         PriceHistory history,
         AlertManager alertManager,
+        AlertWriter alertWriter,
         BestOfferSelector bestOfferSelector,
         IEnumerable<ReportBuilder> reportBuilders)
     {
@@ -36,6 +38,7 @@ public class CheckCommand : CommandFactory<RootCommand>
         _providerPoller = providerPoller;
         _history = history;
         _alertManager = alertManager;
+        _alertWriter = alertWriter;
         _bestOfferSelector = bestOfferSelector;
         _reportBuilders = reportBuilders.ToList();
     }
@@ -97,6 +100,13 @@ public class CheckCommand : CommandFactory<RootCommand>
 
         var bestOffers = _bestOfferSelector.SelectBestOffers(offers, config.Currency);
         var alerts = _alertManager.CreateAlerts(config.Products, bestOffers, priceHistory);
+
+        var notifyFile = result.GetValue<string>("--notify-file");
+
+        if (!string.IsNullOrWhiteSpace(notifyFile))
+        {
+            await _alertWriter.WriteAsync(notifyFile, alerts);
+        }
 
         foreach (var (productId, offer) in bestOffers)
         {

@@ -25,6 +25,7 @@ public static class ServiceCollectionExtensions
         services.AddSingleton<OfferValidator>();
         services.AddSingleton<BestOfferSelector>();
         services.AddSingleton<AlertManager>();
+        services.AddSingleton<AlertWriter>();
         services.AddSingleton(_ => new PriceHistory(
             Path.Combine(AppContext.BaseDirectory, "price-history.jsonl")));
 

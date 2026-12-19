@@ -106,7 +106,43 @@ public class CheckCommandValidator
     {
         if (result.GetResult("--notify-file") is not null)
         {
-            ValidateNotBlank(result.GetValue<string>("--notify-file"), "--notify-file");
+            var path = result.GetValue<string>("--notify-file");
+            ValidateNotBlank(path, "--notify-file");
+            ValidateWritableFilePath(path!, "--notify-file");
+        }
+    }
+
+    private static void ValidateWritableFilePath(string path, string optionName)
+    {
+        string fullPath;
+
+        try
+        {
+            fullPath = Path.GetFullPath(path);
+        }
+        catch (Exception exception) when (exception is ArgumentException or NotSupportedException or IOException)
+        {
+            throw new UserInputException($"Некорректный путь в {optionName}: {path}", exception);
+        }
+
+        var fileName = Path.GetFileName(fullPath);
+
+        if (string.IsNullOrWhiteSpace(fileName)
+            || fileName.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0)
+        {
+            throw new UserInputException($"Некорректное имя файла в {optionName}: {path}");
+        }
+
+        if (Directory.Exists(fullPath))
+        {
+            throw new UserInputException($"Путь в {optionName} указывает на каталог, а не на файл: {path}");
+        }
+
+        var directory = Path.GetDirectoryName(fullPath);
+
+        if (directory is null || !Directory.Exists(directory))
+        {
+            throw new UserInputException($"Каталог для файла из {optionName} не существует: {directory}");
         }
     }
 
