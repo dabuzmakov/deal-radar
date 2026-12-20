@@ -116,7 +116,6 @@ public class CheckCommand : CommandFactory<RootCommand>
         var outputFormat = result.GetValue<string>("--output-format");
         var reportBuilder = _reportBuilders.Single(builder => builder.OutputFormat.Name == outputFormat);
         var reportData = reportBuilder.Build(responses, bestOffers, alerts);
-        var report = reportBuilder.BuildReport(reportData);
 
         var outputPath = result.GetValue<string>("--output-path");
 
@@ -126,6 +125,7 @@ public class CheckCommand : CommandFactory<RootCommand>
         }
         else
         {
+            var report = reportBuilder.BuildReport(reportData);
             _logger.LogInfo(report);
         }
 
