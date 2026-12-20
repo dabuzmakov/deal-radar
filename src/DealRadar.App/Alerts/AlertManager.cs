@@ -22,8 +22,8 @@ public class AlertManager
             {
                 alerts.Add(
                     new Alert(
-                        AlertType.TargetPriceReached, 
-                        product.Id, bestOffer.ProviderId, 
+                        AlertType.TargetPriceReached,
+                        product.Id, bestOffer.ProviderId,
                         bestOffer.Price)
                     );
             }
@@ -37,9 +37,9 @@ public class AlertManager
             {
                 alerts.Add(
                     new Alert(
-                        AlertType.PriceDrop, 
-                        product.Id, 
-                        bestOffer.ProviderId, 
+                        AlertType.PriceDrop,
+                        product.Id,
+                        bestOffer.ProviderId,
                         bestOffer.Price)
                     );
             }
