@@ -4,13 +4,8 @@ namespace DealRadar.App.Domain;
 
 public class OfferValidator
 {
-    public void Validate(Offer? offer)
+    public void Validate(Offer offer)
     {
-        if (offer is null)
-        {
-            throw new OfferValidationException("Оффер не должен быть null.");
-        }
-
         if (string.IsNullOrWhiteSpace(offer.ProductId))
         {
             throw new OfferValidationException("Идентификатор товара в оффере не должен быть пустым.");

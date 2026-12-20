@@ -1,4 +1,5 @@
 using System.Text.Json;
+using DealRadar.App.Exceptions;
 using DealRadar.App.Reporting;
 
 namespace DealRadar.App.Configuration;
@@ -18,7 +19,16 @@ public class JsonConfigReader : IConfigReader
     {
         await using var stream = File.OpenRead(path);
 
-        return await JsonSerializer.DeserializeAsync<DealRadarConfig>(stream, SerializerOptions)
-            ?? throw new JsonException("Конфигурация не должна быть null.");
+        try
+        {
+            return await JsonSerializer.DeserializeAsync<DealRadarConfig>(stream, SerializerOptions)
+                ?? throw new JsonException("Конфигурация не должна быть null.");
+        }
+        catch (JsonException exception)
+        {
+            throw new OptionsValidationException(
+                $"Файл конфигурации '{path}' содержит некорректный JSON или имеет неверную структуру.",
+                exception);
+        }
     }
 }

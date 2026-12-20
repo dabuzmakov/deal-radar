@@ -40,7 +40,11 @@ public abstract class ProviderAdapterBase<TResponse> : IProviderAdapter
             ?? throw new JsonException("Ответ провайдера не должен быть null.");
 
         var offer = MapResponse(request, response);
-        _offerValidator.Validate(offer);
+
+        if (offer is not null)
+        {
+            _offerValidator.Validate(offer);
+        }
 
         return offer;
     }
